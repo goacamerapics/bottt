@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
+import './App.css'
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://work-1-xygbavqokluxeivs.prod-runtime.all-hands.dev'
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://work-1-idzdvfieczqnvaxr.prod-runtime.all-hands.dev'
 
 function useSession() {
   const [sessionId, setSessionId] = useState(localStorage.getItem('session_id') || '')
@@ -80,48 +81,143 @@ export default function App() {
   }
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: 16, fontFamily: 'system-ui, sans-serif' }}>
-      <h1>Healthcare Chatbot</h1>
-      <p style={{ color: '#555' }}>For informational purposes only. Not a substitute for professional medical advice.</p>
-
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
-        <input
-          type="number"
-          min="0"
-          max="120"
-          placeholder="Patient age"
-          value={age}
-          onChange={e => setAge(e.target.value)}
-          style={{ width: 140 }}
-        />
-        <input type="file" accept="application/pdf" onChange={onUpload} ref={fileInput} disabled={!sessionId || uploading} />
-        <span style={{ fontSize: 12, color: uploading ? '#a60' : '#555' }}>
-          {uploading ? 'Uploading...' : 'Add PDFs to the backend index for this session'}
-        </span>
-      </div>
-
-      <form onSubmit={onAsk} style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        <input
-          type="text"
-          placeholder="Ask a question"
-          value={question}
-          onChange={e => setQuestion(e.target.value)}
-          style={{ flex: 1, padding: 8 }}
-          disabled={!sessionId || loading}
-          required
-          minLength={3}
-        />
-        <button disabled={!sessionId || loading}>
-          {loading ? 'Asking...' : 'Ask'}
-        </button>
-      </form>
-
-      <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 8 }}>
-        {messages.map((m, i) => (
-          <div key={i} style={{ padding: 12, borderRadius: 8, background: m.role === 'user' ? '#e6f7ff' : m.role === 'system' ? '#f0f0f0' : '#fffbe6', whiteSpace: 'pre-wrap' }}>
-            <strong>{m.role}:</strong> {m.text}
+    <div className="app-container">
+      <header className="app-header">
+        <div className="header-content">
+          <div className="logo-section">
+            <div className="logo">🏥</div>
+            <div>
+              <h1 className="app-title">Healthcare AI Assistant</h1>
+              <p className="app-subtitle">Upload medical documents and get AI-powered insights</p>
+            </div>
           </div>
-        ))}
+          <div className="session-info">
+            <span className="session-id">Session: {sessionId ? sessionId.slice(0, 8) + '...' : 'Loading...'}</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="main-content">
+        <div className="disclaimer-banner">
+          <div className="disclaimer-icon">⚠️</div>
+          <div className="disclaimer-text">
+            <strong>Medical Disclaimer:</strong> This tool is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment.
+          </div>
+        </div>
+
+        <div className="controls-section">
+          <div className="patient-info">
+            <label htmlFor="age-input" className="input-label">
+              <span className="label-icon">👤</span>
+              Patient Age
+            </label>
+            <input
+              id="age-input"
+              type="number"
+              min="0"
+              max="120"
+              placeholder="Enter age"
+              value={age}
+              onChange={e => setAge(e.target.value)}
+              className="age-input"
+            />
+          </div>
+
+          <div className="upload-section">
+            <label htmlFor="file-input" className="upload-label">
+              <span className="upload-icon">📄</span>
+              Upload Medical Document
+            </label>
+            <div className="upload-container">
+              <input 
+                id="file-input"
+                type="file" 
+                accept="application/pdf" 
+                onChange={onUpload} 
+                ref={fileInput} 
+                disabled={!sessionId || uploading}
+                className="file-input"
+              />
+              <div className="upload-status">
+                {uploading ? (
+                  <div className="uploading">
+                    <div className="spinner"></div>
+                    Processing document...
+                  </div>
+                ) : (
+                  <span className="upload-hint">PDF files only • Max 10MB</span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="chat-section">
+          <form onSubmit={onAsk} className="question-form">
+            <div className="input-container">
+              <input
+                type="text"
+                placeholder="Ask a question about your uploaded documents..."
+                value={question}
+                onChange={e => setQuestion(e.target.value)}
+                className="question-input"
+                disabled={!sessionId || loading}
+                required
+                minLength={3}
+              />
+              <button 
+                type="submit"
+                disabled={!sessionId || loading || !question.trim()}
+                className="ask-button"
+              >
+                {loading ? (
+                  <>
+                    <div className="button-spinner"></div>
+                    Analyzing...
+                  </>
+                ) : (
+                  <>
+                    <span className="button-icon">🤖</span>
+                    Ask AI
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          <div className="messages-container">
+            {messages.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-icon">💬</div>
+                <h3>No conversations yet</h3>
+                <p>Upload a medical document and start asking questions to get AI-powered insights.</p>
+              </div>
+            ) : (
+              <div className="messages-list">
+                {messages.map((m, i) => (
+                  <div key={i} className={`message message-${m.role}`}>
+                    <div className="message-header">
+                      <div className="message-avatar">
+                        {m.role === 'user' ? '👤' : m.role === 'system' ? '📋' : '🤖'}
+                      </div>
+                      <div className="message-info">
+                        <span className="message-role">
+                          {m.role === 'user' ? 'You' : m.role === 'system' ? 'System' : 'AI Assistant'}
+                        </span>
+                        <span className="message-time">
+                          {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="message-content">
+                      {m.text}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   )
